@@ -12,6 +12,8 @@ const dateFormat = new Intl.DateTimeFormat('ja', { month: 'numeric', day: 'numer
 let refreshing;
 let renderedEntries;
 
+window.addEventListener('hashchange', () => location.reload());
+
 function announce(element, text, error = false) {
   element.textContent = text;
   element.dataset.error = error;
