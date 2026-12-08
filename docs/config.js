@@ -1,1 +1,1 @@
-export const API_URL = 'https://satto-share-api-shunpei1130s-projects.vercel.app/api/share';
+export const API_URL = 'https://satto-share-api.vercel.app/api/share';
