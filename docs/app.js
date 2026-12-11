@@ -1,4 +1,5 @@
 import { API_URL } from './config.js';
+import { prepareFile } from './photo.js';
 
 const key = location.hash.slice(1);
 const room = document.querySelector('#room');
@@ -103,24 +104,28 @@ function load({ quiet = false } = {}) {
   return refreshing;
 }
 
-function onSend(formId, getUpload) {
+function onSend(formId, getUpload, feedback = status) {
   const form = document.querySelector(formId);
   const submit = form.querySelector('button');
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (submit.disabled) return;
     submit.disabled = true;
+    const input = form.querySelector('input[type="file"]');
+    if (input) input.disabled = true;
     try {
-      const { body, headers } = getUpload();
-      announce(status, '送信中…');
+      const { body, headers } = await getUpload();
+      announce(feedback, '送信中…');
       await request('', { method: 'POST', body, headers });
       form.reset();
       if (refreshing) await refreshing;
-      announce(status, '送信しました。');
+      announce(feedback, '送信しました。');
       await load({ quiet: true });
     } catch (error) {
-      announce(status, error.message, true);
+      announce(feedback, error.message, true);
     } finally {
       submit.disabled = false;
+      if (input) input.disabled = false;
     }
   });
 }
@@ -132,12 +137,13 @@ if (/^[A-Za-z0-9_-]{43}$/.test(key)) {
     if (encoder.encode(message.value).length > 64000) throw new Error('テキストが長すぎます。');
     return { body: message.value, headers: { 'X-Share-Type': 'text' } };
   });
-  onSend('#file-form', () => {
+  const fileStatus = document.querySelector('#file-status');
+  onSend('#file-form', async () => {
     const selected = file.files[0];
     if (!selected) throw new Error('ファイルを選んでください。');
-    if (selected.size > 4000000) throw new Error('ファイルは4 MBまで送れます。');
-    return { body: selected, headers: { 'X-Share-Type': 'file', 'X-Share-Name': encodeURIComponent(selected.name) } };
-  });
+    const { body, name } = await prepareFile(selected, () => announce(fileStatus, '画像を処理中…'));
+    return { body, headers: { 'X-Share-Type': 'file', 'X-Share-Name': encodeURIComponent(name) } };
+  }, fileStatus);
   refresh.addEventListener('click', () => load());
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) load();

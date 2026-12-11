@@ -30,4 +30,5 @@ li { border-top: 1px solid #dce5ee; padding: .65rem 0; }
 li p { margin: .35rem 0; overflow-wrap: anywhere; white-space: pre-wrap; max-height: 11rem; overflow: auto; }
 footer { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; }
 #url-status, #status { margin: .5rem 0; }
+#file-status { margin: 0; }
 [data-error=true] { color: #8e2032; }

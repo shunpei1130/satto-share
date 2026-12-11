@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <title>さっと共有</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="module" src="app.js?v=3"></script>
 </head>
 <body>
   <main>
@@ -25,9 +25,11 @@
           <button>テキストを送る</button>
         </form>
         <form id="file-form">
-          <label for="file">ファイル <small>4 MBまで</small></label>
-          <input id="file" type="file" required>
+          <label for="file">ファイル</label>
+          <input id="file" type="file" aria-describedby="file-help" required>
+          <small id="file-help">4 MBを超える写真は自動で圧縮します。その他のファイルは4 MBまで送れます。</small>
           <button>ファイルを送る</button>
+          <p id="file-status" role="status"></p>
         </form>
       </section>
       <section aria-labelledby="receive-title">
